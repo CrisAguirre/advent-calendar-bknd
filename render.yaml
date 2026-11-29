@@ -1,0 +1,9 @@
+# Render must detect a Node service, not Ruby (otherwise it runs `bundle install`).
+# For a dashboard-created service, also set Runtime = Node in
+# Settings -> Build & Deploy: Build `npm install`, Start `npm start`.
+services:
+  - type: web
+    name: advent-calendar-bknd
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
