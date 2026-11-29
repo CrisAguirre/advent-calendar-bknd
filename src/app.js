@@ -8,11 +8,22 @@ import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js'
 
 const app = express()
 
+// Behind a reverse proxy (Vercel/Render/Fly) trust the first hop so rate
+// limits and secure cookies see the real client IP.
+app.set('trust proxy', 1)
+app.disable('x-powered-by')
+
 app.use(helmet())
+
+const allowAllOrigins = env.corsOrigin === '*'
 app.use(
   cors({
-    origin: env.corsOrigin === '*' ? true : env.corsOrigin.split(',').map((s) => s.trim()),
-    credentials: true,
+    origin: allowAllOrigins
+      ? true
+      : env.corsOrigin.split(',').map((origin) => origin.trim()),
+    // Reflecting arbitrary origins with credentials is unsafe, so only enable
+    // credentials when an explicit allow-list is configured.
+    credentials: !allowAllOrigins,
   }),
 )
 app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'))

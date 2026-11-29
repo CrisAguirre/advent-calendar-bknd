@@ -20,7 +20,9 @@ async function startServer() {
 async function shutdown(signal) {
   console.log(`\n[Server] Recibido ${signal}, cerrando...`)
   if (server) {
-    await new Promise((resolve) => server.close(resolve))
+    await new Promise((resolve) => {
+      server.close(resolve)
+    })
   }
   await disconnectDB()
   process.exit(0)

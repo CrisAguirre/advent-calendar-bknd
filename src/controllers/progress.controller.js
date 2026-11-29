@@ -1,32 +1,69 @@
-import { Progress } from '../models/Progress.js'
+import { MAX_DAY, Progress, VALID_THEMES } from '../models/Progress.js'
 
-const VALID_THEMES = new Set(['dark-gothic', 'dark-synth', 'anime'])
+const VALID_THEME_SET = new Set(VALID_THEMES)
+
+function httpError(status, message) {
+  const err = new Error(message)
+  err.status = status
+  return err
+}
 
 function assertValidTheme(themeId) {
-  if (!VALID_THEMES.has(themeId)) {
-    const err = new Error(`Temática inválida "${themeId}". Usa dark-gothic, dark-synth o anime.`)
-    err.status = 400
-    throw err
+  if (!VALID_THEME_SET.has(themeId)) {
+    throw httpError(
+      400,
+      `Temática inválida "${themeId}". Usa ${VALID_THEMES.join(', ')}.`,
+    )
   }
 }
 
 function parseDay(value) {
   const day = Number(value)
-  if (!Number.isInteger(day) || day < 1 || day > 25) {
-    const err = new Error('El campo "day" debe ser un entero entre 1 y 25.')
-    err.status = 400
-    throw err
+  if (!Number.isInteger(day) || day < 1 || day > MAX_DAY) {
+    throw httpError(400, `El campo "day" debe ser un entero entre 1 y ${MAX_DAY}.`)
   }
   return day
 }
 
+function normalizeDays(value, field) {
+  if (!Array.isArray(value)) {
+    throw httpError(400, `El campo "${field}" debe ser un arreglo de días.`)
+  }
+
+  const days = value.map(Number)
+  const invalid = days.find((d) => !Number.isInteger(d) || d < 1 || d > MAX_DAY)
+  if (invalid !== undefined) {
+    throw httpError(
+      400,
+      `El campo "${field}" contiene un día inválido (${invalid}). Usa enteros entre 1 y ${MAX_DAY}.`,
+    )
+  }
+
+  return [...new Set(days)].sort((a, b) => a - b)
+}
+
+function scope(req) {
+  assertValidTheme(req.params.themeId)
+  return { userId: req.userId, themeId: req.params.themeId }
+}
+
+export async function listProgress(req, res, next) {
+  try {
+    const docs = await Progress.find({ userId: req.userId }).lean()
+    res.json({ userId: req.userId, progress: docs })
+  } catch (err) {
+    next(err)
+  }
+}
+
 export async function getProgress(req, res, next) {
   try {
-    const { themeId } = req.params
-    assertValidTheme(themeId)
-    const doc = await Progress.findOne({ themeId }).lean()
+    const { userId, themeId } = scope(req)
+    const doc = await Progress.findOne({ userId, themeId }).lean()
+
     res.json(
       doc || {
+        userId,
         themeId,
         brokenDays: [],
         unlockedBooks: [],
@@ -39,18 +76,25 @@ export async function getProgress(req, res, next) {
 
 export async function upsertProgress(req, res, next) {
   try {
-    const { themeId } = req.params
-    assertValidTheme(themeId)
+    const { userId, themeId } = scope(req)
     const { brokenDays, unlockedBooks } = req.body || {}
 
     const update = {}
-    if (Array.isArray(brokenDays)) update.brokenDays = [...new Set(brokenDays)].sort((a, b) => a - b)
-    if (Array.isArray(unlockedBooks)) update.unlockedBooks = [...new Set(unlockedBooks)].sort((a, b) => a - b)
+    if (brokenDays !== undefined) {
+      update.brokenDays = normalizeDays(brokenDays, 'brokenDays')
+    }
+    if (unlockedBooks !== undefined) {
+      update.unlockedBooks = normalizeDays(unlockedBooks, 'unlockedBooks')
+    }
+
+    if (Object.keys(update).length === 0) {
+      throw httpError(400, 'Envía "brokenDays" y/o "unlockedBooks" para actualizar el progreso.')
+    }
 
     const doc = await Progress.findOneAndUpdate(
-      { themeId },
-      { $set: update, $setOnInsert: { themeId } },
-      { new: true, upsert: true, runValidators: true },
+      { userId, themeId },
+      { $set: update, $setOnInsert: { userId, themeId } },
+      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
     ).lean()
 
     res.json(doc)
@@ -61,14 +105,13 @@ export async function upsertProgress(req, res, next) {
 
 export async function unlockDay(req, res, next) {
   try {
-    const { themeId } = req.params
-    assertValidTheme(themeId)
+    const { userId, themeId } = scope(req)
     const day = parseDay(req.body?.day)
 
     const doc = await Progress.findOneAndUpdate(
-      { themeId },
-      { $addToSet: { brokenDays: day }, $setOnInsert: { themeId } },
-      { new: true, upsert: true, runValidators: true },
+      { userId, themeId },
+      { $addToSet: { brokenDays: day }, $setOnInsert: { userId, themeId } },
+      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
     ).lean()
 
     res.json(doc)
@@ -79,14 +122,13 @@ export async function unlockDay(req, res, next) {
 
 export async function unlockBook(req, res, next) {
   try {
-    const { themeId } = req.params
-    assertValidTheme(themeId)
+    const { userId, themeId } = scope(req)
     const day = parseDay(req.body?.day)
 
     const doc = await Progress.findOneAndUpdate(
-      { themeId },
-      { $addToSet: { unlockedBooks: day }, $setOnInsert: { themeId } },
-      { new: true, upsert: true, runValidators: true },
+      { userId, themeId },
+      { $addToSet: { unlockedBooks: day }, $setOnInsert: { userId, themeId } },
+      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
     ).lean()
 
     res.json(doc)
@@ -97,13 +139,15 @@ export async function unlockBook(req, res, next) {
 
 export async function resetProgress(req, res, next) {
   try {
-    const { themeId } = req.params
-    assertValidTheme(themeId)
+    const { userId, themeId } = scope(req)
 
     const doc = await Progress.findOneAndUpdate(
-      { themeId },
-      { $set: { brokenDays: [], unlockedBooks: [] }, $setOnInsert: { themeId } },
-      { new: true, upsert: true },
+      { userId, themeId },
+      {
+        $set: { brokenDays: [], unlockedBooks: [] },
+        $setOnInsert: { userId, themeId },
+      },
+      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
     ).lean()
 
     res.json(doc)
