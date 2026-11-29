@@ -17,6 +17,8 @@ export function resolveClientId(req, res, next) {
     // Registered users get one stable scope across all their devices.
     req.userId = `user:${req.user.id}`
     req.legacyUserId = rawIsValid ? raw : null
+    // Previous deploy stored the shared admin progress under `admin:<sub>`.
+    req.previousUserId = req.user.sub ? `admin:${req.user.sub}` : null
     next()
     return
   }

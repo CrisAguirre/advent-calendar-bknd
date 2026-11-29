@@ -78,14 +78,16 @@ async function migrateLegacyProgress(userId, legacyUserId, themeId) {
   }
 }
 
+function legacyIds(req) {
+  return [...new Set([req.legacyUserId, req.previousUserId].filter(Boolean))]
+}
+
 export async function listProgress(req, res, next) {
   try {
-    if (req.legacyUserId) {
-      await Promise.all(
-        VALID_THEMES.map((themeId) =>
-          migrateLegacyProgress(req.userId, req.legacyUserId, themeId),
-        ),
-      )
+    for (const themeId of VALID_THEMES) {
+      for (const legacyId of legacyIds(req)) {
+        await migrateLegacyProgress(req.userId, legacyId, themeId)
+      }
     }
     const docs = await Progress.find({ userId: req.userId }).lean()
     res.json({ userId: req.userId, progress: docs })
@@ -97,7 +99,9 @@ export async function listProgress(req, res, next) {
 export async function getProgress(req, res, next) {
   try {
     const { userId, themeId } = scope(req)
-    await migrateLegacyProgress(userId, req.legacyUserId, themeId)
+    for (const legacyId of legacyIds(req)) {
+      await migrateLegacyProgress(userId, legacyId, themeId)
+    }
     const doc = await Progress.findOne({ userId, themeId }).lean()
 
     res.json(

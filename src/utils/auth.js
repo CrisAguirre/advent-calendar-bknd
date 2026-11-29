@@ -26,9 +26,13 @@ export function verifyPassword(password, stored) {
 
 export function signToken(user, secret, ttlSeconds) {
   const now = Math.floor(Date.now() / 1000)
+  // Accept both shapes: the old `{ username }` and the current
+  // `{ sub, id, name, role }` returned by tokenPayload().
   const payload = {
-    sub: user.username,
-    role: user.role,
+    sub: user.sub || user.username,
+    id: user.id,
+    name: user.name,
+    role: user.role || 'user',
     iat: now,
     exp: now + ttlSeconds,
   }
