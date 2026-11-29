@@ -47,8 +47,46 @@ function scope(req) {
   return { userId: req.userId, themeId: req.params.themeId }
 }
 
+/**
+ * First time an authenticated user opens a theme, copy the progress that was
+ * stored under their former anonymous browser id into the shared user scope.
+ */
+async function migrateLegacyProgress(userId, legacyUserId, themeId) {
+  if (!legacyUserId || legacyUserId === userId) return
+
+  const target = await Progress.findOne({ userId, themeId }).lean()
+  if (target) return
+
+  const legacy = await Progress.findOne({ userId: legacyUserId, themeId }).lean()
+  if (!legacy) return
+
+  try {
+    await Progress.findOneAndUpdate(
+      { userId, themeId },
+      {
+        $set: {
+          brokenDays: legacy.brokenDays || [],
+          unlockedBooks: legacy.unlockedBooks || [],
+        },
+        $setOnInsert: { userId, themeId },
+      },
+      { upsert: true, runValidators: true, setDefaultsOnInsert: true },
+    )
+  } catch (err) {
+    // Two devices may migrate at the same time; the unique index decides.
+    if (err.code !== 11000) throw err
+  }
+}
+
 export async function listProgress(req, res, next) {
   try {
+    if (req.legacyUserId) {
+      await Promise.all(
+        VALID_THEMES.map((themeId) =>
+          migrateLegacyProgress(req.userId, req.legacyUserId, themeId),
+        ),
+      )
+    }
     const docs = await Progress.find({ userId: req.userId }).lean()
     res.json({ userId: req.userId, progress: docs })
   } catch (err) {
@@ -59,6 +97,7 @@ export async function listProgress(req, res, next) {
 export async function getProgress(req, res, next) {
   try {
     const { userId, themeId } = scope(req)
+    await migrateLegacyProgress(userId, req.legacyUserId, themeId)
     const doc = await Progress.findOne({ userId, themeId }).lean()
 
     res.json(

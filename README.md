@@ -41,7 +41,7 @@ npm run lint
 Todas las rutas de progreso requieren el header `x-client-id` (8–64 caracteres
 `[A-Za-z0-9_-]`).
 
-## Autenticación (panel de administración)
+## Autenticación (cuentas de usuario)
 
 Sesión firmada (HMAC-SHA256) enviada como `Authorization: Bearer <token>`.
 `POST /api/auth/login` devuelve `{ ok, user, token }`; el frontend lo guarda en
@@ -54,10 +54,16 @@ también con URLs de preview de Vercel sin configurar dominios exactos.
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
-| `POST` | `/api/auth/login` | `{ "username": "admin", "password": "…" }` |
+| `POST` | `/api/auth/register` | `{ "email", "password", "name"? }` → crea cuenta y devuelve token |
+| `POST` | `/api/auth/login` | `{ "username": "correo", "password": "…" }` (también acepta `admin`) |
 | `GET` | `/api/auth/me` | Usuario actual (requiere sesión) |
 | `POST` | `/api/auth/logout` | Cierra la sesión |
-| `GET` | `/api/admin/progress` | Todo el progreso (requiere sesión) |
+| `GET` | `/api/account/progress` | Progreso del usuario autenticado |
+
+Los usuarios se guardan en MongoDB (`User`) con contraseña hasheada con scrypt.
+La cuenta inicial configurada por entorno (`admin`) sigue funcionando como
+acceso de respaldo. `/api/admin/progress` se mantiene como alias de
+`/api/account/progress` pero ya solo devuelve el progreso propio.
 
 El login tiene un límite de 6 intentos cada 15 minutos por IP.
 
