@@ -15,12 +15,14 @@ app.disable('x-powered-by')
 
 app.use(helmet())
 
-const allowAllOrigins = env.corsOrigin === '*'
+const allowAllOrigins = env.frontendUrl === '*'
 app.use(
   cors({
+    // FRONTEND_URL is the Vercel origin; it must be an exact allow-list for
+    // the admin session cookie to be sent cross-site.
     origin: allowAllOrigins
       ? true
-      : env.corsOrigin.split(',').map((origin) => origin.trim()),
+      : env.frontendUrl.split(',').map((origin) => origin.trim()),
     // Reflecting arbitrary origins with credentials is unsafe, so only enable
     // credentials when an explicit allow-list is configured.
     credentials: !allowAllOrigins,
