@@ -43,9 +43,14 @@ Todas las rutas de progreso requieren el header `x-client-id` (8–64 caracteres
 
 ## Autenticación (panel de administración)
 
-Sesión firmada en una cookie `HttpOnly`. En producción (front en Vercel, API en
-Render) se usa `SameSite=None; Secure` y `FRONTEND_URL` debe ser el origen exacto
-del frontend para que el navegador envíe la cookie.
+Sesión firmada (HMAC-SHA256) enviada como `Authorization: Bearer <token>`.
+`POST /api/auth/login` devuelve `{ ok, user, token }`; el frontend lo guarda en
+`localStorage` y lo reenvía en cada petición. Así se evita el bloqueo de cookies
+de terceros cuando el front está en Vercel y la API en Render.
+
+CORS refleja el origen de la petición (`credentials: false`), por lo que funciona
+también con URLs de preview de Vercel sin configurar dominios exactos.
+`FRONTEND_URL` se conserva por compatibilidad pero ya no es obligatorio.
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
@@ -77,5 +82,5 @@ npm run hash:password -- "tu-contraseña"
 en producción usa siempre el hash. Si falta `AUTH_SECRET` en producción, el
 login responde `503` en lugar de firmar sesiones con un secreto débil.
 
-El frontend llama a la API con `credentials: 'include'` y normaliza
+El frontend envía el token como Bearer, no usa cookies, y normaliza
 `VITE_API_URL` para añadir `/api` si aún no lo tiene.

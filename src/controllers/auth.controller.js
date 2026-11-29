@@ -1,11 +1,6 @@
 import { env } from '../config/env.js'
 import { clearLoginAttempts } from '../middlewares/loginRateLimit.js'
-import {
-  serializeClearCookie,
-  serializeSessionCookie,
-  signToken,
-  verifyPassword,
-} from '../utils/auth.js'
+import { signToken, verifyPassword } from '../utils/auth.js'
 
 function credentialsConfigured() {
   return Boolean(env.auth.secret && (env.admin.passwordHash || env.admin.password))
@@ -40,11 +35,10 @@ export function login(req, res) {
 
   const user = { username: env.admin.username, role: 'admin' }
   const token = signToken(user, env.auth.secret, env.auth.tokenTtlSeconds)
-  res.setHeader(
-    'Set-Cookie',
-    serializeSessionCookie(env.auth.cookieName, token, env.auth, env.auth.tokenTtlSeconds),
-  )
-  res.json({ ok: true, user })
+  // Return the token in the body: cross-site cookies (SameSite=None) get
+  // blocked by Chrome's third-party cookie rules when the SPA and API live on
+  // different domains. The client stores it and sends it as a Bearer token.
+  res.json({ ok: true, user, token })
 }
 
 export function me(req, res) {
@@ -55,6 +49,5 @@ export function me(req, res) {
 }
 
 export function logout(_req, res) {
-  res.setHeader('Set-Cookie', serializeClearCookie(env.auth.cookieName, env.auth))
   res.json({ ok: true })
 }
