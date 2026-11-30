@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { getMyProgress } from '../controllers/account.controller.js'
 import { login, logout, me, register } from '../controllers/auth.controller.js'
+import { previewWelcomeEmail } from '../controllers/email.controller.js'
 import { getHealth } from '../controllers/health.controller.js'
 import {
   getProgress,
@@ -23,6 +24,9 @@ router.post('/auth/register', loginRateLimit, register)
 router.post('/auth/login', loginRateLimit, login)
 router.get('/auth/me', requireAuth, me)
 router.post('/auth/logout', logout)
+
+// Preview of the welcome email (no secrets, safe to share with design/sales).
+router.get('/email-preview/welcome', previewWelcomeEmail)
 
 // Only the signed-in user's own progress is exposed here.
 router.get('/account/progress', requireAuth, resolveClientId, getMyProgress)

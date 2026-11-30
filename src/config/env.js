@@ -32,4 +32,11 @@ export const env = {
     secureCookies: nodeEnv === 'production',
     sameSite: nodeEnv === 'production' ? 'none' : 'lax',
   },
+  email: {
+    resendApiKey: process.env.RESEND_API_KEY || '',
+    from:
+      process.env.EMAIL_FROM ||
+      'Calendario de Adviento <bienvenida@calendariodeadviento.app>',
+    replyTo: process.env.EMAIL_REPLY_TO || '',
+  },
 }

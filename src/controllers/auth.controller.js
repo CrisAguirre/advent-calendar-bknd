@@ -1,6 +1,7 @@
 import { env } from '../config/env.js'
 import { clearLoginAttempts } from '../middlewares/loginRateLimit.js'
 import { User } from '../models/User.js'
+import { sendWelcomeEmail } from '../services/email.service.js'
 import { hashPassword, signToken, verifyPassword } from '../utils/auth.js'
 
 function credentialsConfigured() {
@@ -48,6 +49,10 @@ export async function register(req, res, next) {
       passwordHash,
       name: typeof name === 'string' ? name.trim().slice(0, 80) : '',
       role: 'user',
+    })
+
+    sendWelcomeEmail({ email: normalizedEmail, name: user.name }).catch((err) => {
+      console.error('[email] No se pudo enviar la bienvenida:', err.message)
     })
 
     issueToken(req, res, { ...user.toObject(), id: user._id.toString() }, 201)
