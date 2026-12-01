@@ -25,10 +25,10 @@ export function buildWelcomeEmail({ name = '', email = '' } = {}) {
   const displayName = escapeHtml(name || email.split('@')[0] || 'coleccionista')
   const safeEmail = escapeHtml(email)
   const whatsapp = `https://wa.me/573137733408?text=${encodeURIComponent(
-    'Hola, quiero información sobre las membresías del Calendario de Adviento.',
+    'Hola, quiero información sobre las membresías de Reino de Lorien.',
   )}`
 
-  const subject = 'Bienvenido al Calendario de Adviento · tu experiencia digital empieza aquí'
+  const subject = 'Bienvenido a Reino de Lorien · tu calendario de adviento temático empieza aquí'
 
   const html = `<!doctype html>
 <html lang="es">
@@ -39,7 +39,7 @@ export function buildWelcomeEmail({ name = '', email = '' } = {}) {
   </head>
   <body style="margin:0;padding:0;background:#07050c;color:#f8fafc;font-family:Georgia,'Times New Roman',serif;">
     <div style="display:none;max-height:0;overflow:hidden;opacity:0;">
-      Bienvenido/a al Calendario de Adviento: 25 cofres, membresías anuales y álbum de coleccionables.
+      Bienvenido/a a Reino de Lorien: 25 cofres, membresías anuales y álbum de coleccionables.
     </div>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#07050c;padding:24px 12px;">
       <tr>
@@ -47,7 +47,7 @@ export function buildWelcomeEmail({ name = '', email = '' } = {}) {
           <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#0d0712;border:1px solid #3b1d2a;border-radius:18px;overflow:hidden;">
             <tr>
               <td style="padding:0;">
-                <img src="${image}" width="600" alt="Bienvenido al Calendario de Adviento" style="display:block;width:100%;height:auto;border:0;" />
+                <img src="${image}" width="600" alt="Bienvenido a Reino de Lorien" style="display:block;width:100%;height:auto;border:0;" />
               </td>
             </tr>
             <tr>
@@ -109,9 +109,9 @@ export function buildWelcomeEmail({ name = '', email = '' } = {}) {
 
             <tr>
               <td style="padding:18px 30px 26px;border-top:1px solid #2b1622;font-size:12px;line-height:1.55;color:#8b93a7;">
-                Recibes este correo porque creaste una cuenta en el Calendario de Adviento.
+                Recibes este correo porque creaste una cuenta en Reino de Lorien.
                 Si no fuiste tú, puedes ignorar este mensaje.<br />
-                Calendario de Adviento · Experiencia digital de 25 días.
+                Reino de Lorien · Calendario de Adviento Temático · 25 días.
               </td>
             </tr>
           </table>
@@ -123,7 +123,7 @@ export function buildWelcomeEmail({ name = '', email = '' } = {}) {
 
   const text = [
     `Bienvenido/a, ${name || email || 'coleccionista'}.`,
-    'Tu cuenta del Calendario de Adviento está lista.',
+    'Tu cuenta de Reino de Lorien está lista.',
     'Cada día abres un cofre con una reliquia, astronomía, almanaque Bristol, literatura y coleccionables.',
     'Membresías anuales: Lite $15.000, Personal $50.000, Familiar $100.000.',
     `Entra en ${frontend}`,
