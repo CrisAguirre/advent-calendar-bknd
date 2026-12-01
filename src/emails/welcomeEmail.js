@@ -21,7 +21,11 @@ function firstFrontendUrl() {
  */
 export function buildWelcomeEmail({ name = '', email = '' } = {}) {
   const frontend = firstFrontendUrl()
-  const image = `${frontend}/emails/bienvenida.png`
+  const banner = `${frontend}/emails/bienvenida.png`
+  const logo = `${frontend}/emails/logo.png`
+  const homeShot = `${frontend}/emails/app-home.jpg`
+  const albumShot = `${frontend}/emails/album-coleccionables.jpg`
+  const figureShot = `${frontend}/emails/figura-1.jpg`
   const displayName = escapeHtml(name || email.split('@')[0] || 'coleccionista')
   const safeEmail = escapeHtml(email)
   const whatsapp = `https://wa.me/573137733408?text=${encodeURIComponent(
@@ -39,15 +43,20 @@ export function buildWelcomeEmail({ name = '', email = '' } = {}) {
   </head>
   <body style="margin:0;padding:0;background:#07050c;color:#f8fafc;font-family:Georgia,'Times New Roman',serif;">
     <div style="display:none;max-height:0;overflow:hidden;opacity:0;">
-      Bienvenido/a a Reino de Lorien: 25 cofres, membresías anuales y álbum de coleccionables.
+      Bienvenido/a a Reino de Lorien: 25 cofres, álbum de coleccionables y membresías anuales para compartir en familia.
     </div>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#07050c;padding:24px 12px;">
       <tr>
         <td align="center">
           <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#0d0712;border:1px solid #3b1d2a;border-radius:18px;overflow:hidden;">
             <tr>
+              <td align="center" style="padding:24px 0 12px;background:#07050c;">
+                <img src="${logo}" width="84" alt="Reino de Lorien" style="display:block;width:84px;height:auto;border:0;" />
+              </td>
+            </tr>
+            <tr>
               <td style="padding:0;">
-                <img src="${image}" width="600" alt="Bienvenido a Reino de Lorien" style="display:block;width:100%;height:auto;border:0;" />
+                <img src="${banner}" width="600" alt="Bienvenido a Reino de Lorien" style="display:block;width:100%;height:auto;border:0;" />
               </td>
             </tr>
             <tr>
@@ -80,17 +89,66 @@ export function buildWelcomeEmail({ name = '', email = '' } = {}) {
             </tr>
 
             <tr>
-              <td style="padding:22px 30px 0;">
-                <h2 style="margin:0 0 12px;font-size:18px;color:#fde68a;">Membresía anual</h2>
+              <td style="padding:26px 30px 0;">
+                <h2 style="margin:0 0 6px;font-size:18px;color:#fde68a;">Así se ve la app</h2>
+                <p style="margin:0 0 4px;font-size:13px;line-height:1.55;color:#a8b3c7;">
+                  Un vistazo al inicio, al álbum de coleccionables y a la primera figura de Fortaleza Oscura.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:14px 30px 0;">
+                <img src="${homeShot}" width="540" alt="Inicio de Reino de Lorien con los castillos temáticos" style="display:block;width:100%;max-width:540px;height:auto;border:0;border-radius:12px;" />
+                <p style="margin:6px 0 0;font-size:12px;line-height:1.45;color:#a8b3c7;">Inicio · elige tu castillo temático</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:18px 30px 0;">
+                <img src="${albumShot}" width="540" alt="Álbum de coleccionables de Fortaleza Oscura" style="display:block;width:100%;max-width:540px;height:auto;border:0;border-radius:12px;" />
+                <p style="margin:6px 0 0;font-size:12px;line-height:1.45;color:#a8b3c7;">Álbum de coleccionables · todas tus reliquias</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:18px 30px 0;">
+                <img src="${figureShot}" width="540" alt="Figura 1 de Fortaleza Oscura: Cáliz de Obsidiana" style="display:block;width:100%;max-width:540px;height:auto;border:0;border-radius:12px;" />
+                <p style="margin:6px 0 0;font-size:12px;line-height:1.45;color:#a8b3c7;">Figura 1 · Cáliz de Obsidiana, la primera reliquia</p>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding:26px 30px 0;">
+                <h2 style="margin:0 0 8px;font-size:18px;color:#fde68a;">Membresías anuales</h2>
+                <p style="margin:0 0 12px;font-size:13px;line-height:1.6;color:#a8b3c7;">
+                  Tu cuenta ya está creada. Los castillos se desbloquean cuando activas tu membresía
+                  por WhatsApp y confirmas el pago por transferencia bancaria.
+                </p>
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                   <tr>
-                    <td style="padding:10px 0;border-bottom:1px solid #2b1622;font-size:14px;color:#f8fafc;"><strong>Lite</strong> · $15.000 / año<br /><span style="font-size:12px;color:#a8b3c7;">1 castillo incluido · castillo adicional $10.000 · comparte por correo</span></td>
+                    <td style="padding:10px 0;border-bottom:1px solid #2b1622;font-size:14px;color:#f8fafc;"><strong>Lite</strong> · $15.000 / año<br /><span style="font-size:12px;color:#a8b3c7;">Fortaleza Oscura incluida. Puedes añadir castillos por $10.000 c/u y compartirlos por correo con quien quieras.</span></td>
                   </tr>
                   <tr>
-                    <td style="padding:10px 0;border-bottom:1px solid #2b1622;font-size:14px;color:#f8fafc;"><strong>Personal</strong> · $50.000 / año<br /><span style="font-size:12px;color:#a8b3c7;">1 cuenta con todos los castillos desbloqueados</span></td>
+                    <td style="padding:10px 0;border-bottom:1px solid #2b1622;font-size:14px;color:#f8fafc;"><strong>Personal</strong> · $50.000 / año<br /><span style="font-size:12px;color:#a8b3c7;">Todos los castillos en una cuenta personal, con el álbum de coleccionables completo.</span></td>
                   </tr>
                   <tr>
-                    <td style="padding:10px 0;font-size:14px;color:#f8fafc;"><strong>Familiar</strong> · $100.000 / año<br /><span style="font-size:12px;color:#a8b3c7;">Todos los castillos + acceso compartido con 5 correos</span></td>
+                    <td style="padding:10px 0;font-size:14px;color:#f8fafc;"><strong>Familiar</strong> · $100.000 / año<br /><span style="font-size:12px;color:#a8b3c7;">Todos los castillos y acceso compartido con hasta 5 correos para tus seres queridos.</span></td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding:22px 30px 0;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#160b18;border:1px solid #3b1d2a;border-radius:14px;">
+                  <tr>
+                    <td style="padding:16px 20px;">
+                      <h3 style="margin:0 0 8px;font-size:16px;color:#fde68a;">Comparte los castillos con tus seres queridos</h3>
+                      <ol style="margin:0;padding-left:18px;font-size:13px;line-height:1.7;color:#d8d4e8;">
+                        <li>Escribe al WhatsApp <strong style="color:#bbf7d0;">+57 313 773 3408</strong> y elige tu plan anual.</li>
+                        <li>Confirma el pago por transferencia bancaria.</li>
+                        <li>Envíanos los correos de las personas con quienes quieres compartir: hasta 5 en Familiar, o los castillos adicionales de Lite.</li>
+                        <li>Cada persona entra con su propia cuenta, abre los castillos compartidos y guarda su progreso por separado.</li>
+                      </ol>
+                    </td>
                   </tr>
                 </table>
               </td>
@@ -125,7 +183,11 @@ export function buildWelcomeEmail({ name = '', email = '' } = {}) {
     `Bienvenido/a, ${name || email || 'coleccionista'}.`,
     'Tu cuenta de Reino de Lorien está lista.',
     'Cada día abres un cofre con una reliquia, astronomía, almanaque Bristol, literatura y coleccionables.',
-    'Membresías anuales: Lite $15.000, Personal $50.000, Familiar $100.000.',
+    'Membresías anuales:',
+    '- Lite $15.000: Fortaleza Oscura incluida; castillos adicionales por $10.000, compartibles por correo.',
+    '- Personal $50.000: todos los castillos en una cuenta personal.',
+    '- Familiar $100.000: todos los castillos y acceso compartido con hasta 5 correos.',
+    'Comparte con tus seres queridos: elige el plan por WhatsApp, confirma el pago por transferencia, envíanos los correos y cada persona entra con su propia cuenta.',
     `Entra en ${frontend}`,
     'Soporte y ventas: +57 313 773 3408.',
   ].join('\n')
