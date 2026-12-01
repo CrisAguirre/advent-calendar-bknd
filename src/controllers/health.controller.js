@@ -1,4 +1,5 @@
 import mongoose from 'mongoose'
+import { env } from '../config/env.js'
 
 const READY_STATES = {
   0: 'disconnected',
@@ -13,6 +14,11 @@ export function getHealth(_req, res) {
     ok: true,
     service: 'advent-calendar-bknd',
     database: dbState,
+    email: env.email.brevoApiKey
+      ? 'brevo'
+      : env.email.resendApiKey
+        ? 'resend'
+        : 'not-configured',
     timestamp: new Date().toISOString(),
   })
 }

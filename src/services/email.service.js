@@ -22,17 +22,61 @@ async function savePreview(email, html) {
 }
 
 /**
- * Sends the welcome email through Resend when configured. Without an API key
- * it writes a preview to outbox/ so the flow can be reviewed locally.
+ * Accepts either `correo@dominio.com` or `Nombre <correo@dominio.com>` in
+ * EMAIL_FROM, so the same value works for Brevo and Resend.
+ */
+function parseSender(value, fallbackName) {
+  const raw = String(value || '').trim()
+  const match = /^(.*?)\s*<([^>]+)>$/.exec(raw)
+  if (match) {
+    return {
+      name: match[1].trim() || fallbackName,
+      email: match[2].trim(),
+    }
+  }
+  return { name: fallbackName, email: raw }
+}
+
+/**
+ * Sends the welcome email through Brevo when configured, then Resend as a
+ * fallback. Without an API key it writes a preview to outbox/ so the flow can
+ * be reviewed locally.
  */
 export async function sendWelcomeEmail({ email, name }) {
   if (!email) return { delivered: false, reason: 'missing-email' }
 
   const { subject, html, text } = buildWelcomeEmail({ email, name })
 
+  if (env.email.brevoApiKey) {
+    const sender = parseSender(env.email.from, env.email.fromName)
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': env.email.brevoApiKey,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender,
+        to: [{ email }],
+        subject,
+        htmlContent: html,
+        textContent: text,
+        ...(env.email.replyTo ? { replyTo: { email: env.email.replyTo } } : {}),
+      }),
+    })
+
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '')
+      throw new Error(`Brevo ${response.status}: ${detail.slice(0, 200)}`)
+    }
+
+    return { delivered: true, provider: 'brevo' }
+  }
+
   if (!env.email.resendApiKey) {
     const previewPath = await savePreview(email, html)
-    console.info(`[email] RESEND_API_KEY ausente; vista previa guardada en ${previewPath}`)
+    console.info(`[email] Sin BREVO_API_KEY/RESEND_API_KEY; vista previa guardada en ${previewPath}`)
     return { delivered: false, previewPath }
   }
 
@@ -57,5 +101,5 @@ export async function sendWelcomeEmail({ email, name }) {
     throw new Error(`Resend ${response.status}: ${detail.slice(0, 200)}`)
   }
 
-  return { delivered: true }
+  return { delivered: true, provider: 'resend' }
 }

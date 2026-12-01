@@ -33,10 +33,10 @@ export const env = {
     sameSite: nodeEnv === 'production' ? 'none' : 'lax',
   },
   email: {
+    brevoApiKey: process.env.BREVO_API_KEY || '',
     resendApiKey: process.env.RESEND_API_KEY || '',
-    from:
-      process.env.EMAIL_FROM ||
-      'Calendario de Adviento <bienvenida@calendariodeadviento.app>',
+    from: process.env.EMAIL_FROM || 'bienvenida@reinodelorien.com',
+    fromName: process.env.EMAIL_FROM_NAME || 'Reino de Lorien',
     replyTo: process.env.EMAIL_REPLY_TO || '',
   },
 }
